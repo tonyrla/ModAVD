@@ -8,6 +8,17 @@ AI tools working in this repository (Codex, Claude Code and others) read this fi
 
 If another repository sent you here: “What to change” (except the item on workflows) and the first two items of “Test it yourself before you hand it in” apply only to this repository. The rest applies everywhere.
 
+## Windows input sync in this fork
+
+Read the [implementation plan](docs/architecture/input-sync.md) before touching input. This section governs work in the fork. Follow the upstream contribution process below when preparing an upstream submission.
+
+- Start with the two-instance experiment in the plan. Match the Fishtank checkout to `manifests/window.xml`. Keep the C++ changes in that source checkout and export them to `incoming/window/windows-input-sync/` using the [incoming patch format](incoming/README.md). Keep this fork's plan separate from release metadata.
+- Sync starts off. One explicitly selected main window may broadcast a physical pointer gesture to itself and selected followers. A follower's own input stays local. Focus never changes roles. Exclude synthetic events, text, shortcuts and macros from the first version.
+- Build one event after coordinate conversion. Submit it once to every participant, including the main, through the same asynchronous path. Never send to the main first and replay later. Replace the original local write for a grouped gesture. Keep normal input unchanged when sync is off.
+- Keep a separate bounded stream per destination. Preserve down, first movement, latest position and up in order. Never wait for another instance, a frame or a timer. Release owned touches on cancellation, focus loss or removal. Never replay a held gesture after reconnect.
+- Reuse authenticated local connections. Keep tokens, coordinates, text, account details and machine paths out of traces. Use disposable instances. Changes to the manager or the engine need separate justification after the window experiment.
+- Check routing, interrupted holds, stalled peers and reconnects before timing 1, 2, 4 and 8 instances. Report host dispatch skew separately from visible response. Label estimates and untested behavior. Run the repository checks below and report exact revisions and test coverage.
+
 ## What to change
 
 - You can open a PR directly for: `README.md` and the bundled scripts in `package/`.
